@@ -22,20 +22,19 @@ public class StudentController {
 
     // CRUD 1 CREATE
     @PostMapping("/create")
-    public ResponseEntity<Student> createStudent(@RequestParam Student student) {
-        System.out.println("inside StudentController");
+    public ResponseEntity<Student> createStudent(@RequestBody Student student) {
         Student createStudent = studentService.createStudent(student);
-        System.out.println("Existing Controller");
         return ResponseEntity.status(HttpStatus.CREATED).body(createStudent);
     }
 //  2 GetMaping By id
-    @GetMapping("/get") // For one Id
-    public ResponseEntity<Student>getStudent(@RequestParam Long id){
-        Student studentRes=  studentService.getStudent(id);
-        // return   ResponseEntity.status(HttpStatus.OK).body(studentRes); or
-        return  ResponseEntity.ok(studentRes);
-
+@GetMapping("/get")
+public ResponseEntity<Student> getStudent(@RequestParam Long id) {
+    Student studentRes = studentService.getStudent(id);
+    if (studentRes == null) {
+        return ResponseEntity.notFound().build(); //404
     }
+    return ResponseEntity.ok(studentRes); //201
+}
 
     // GetMapping All
 @GetMapping("/getAll")
@@ -53,10 +52,10 @@ public class StudentController {
     public ResponseEntity<Student>updateStudent(@RequestParam Long id,@RequestBody Student studentReq){
         Student studentRes=  studentService.updateStudent(id, studentReq);
         if(studentRes==null){
-            return ResponseEntity.notFound().build();
+            return ResponseEntity.notFound().build(); // 404
         }
         // return   ResponseEntity.status(HttpStatus.OK).body(studentRes); or
-        return  ResponseEntity.ok(studentRes);
+        return  ResponseEntity.ok(studentRes); //201
 
     }
 
@@ -65,9 +64,9 @@ public class StudentController {
     public ResponseEntity<String> deleteStudent(@RequestParam Long id){
         Boolean isDeleted = studentService.deleteStudent(id);
         if(!isDeleted){
-            return  ResponseEntity.notFound().build();
+            return  ResponseEntity.notFound().build(); // 404
         }
-        return  ResponseEntity.ok(" Record Deleted");
+        return  ResponseEntity.ok(" Record Deleted"); // 201 C
 
     }
 
@@ -78,9 +77,9 @@ public class StudentController {
         Boolean isDeleted =studentService.deleteSoft(id);
 
         if(!isDeleted){
-            return  ResponseEntity.notFound().build();
+            return  ResponseEntity.notFound().build(); // 404
         }
-        return  ResponseEntity.ok(" Record Deleted");
+        return  ResponseEntity.ok(" Record Deleted"); //201
 
     }
 
