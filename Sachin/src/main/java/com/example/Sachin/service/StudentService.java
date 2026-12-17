@@ -18,13 +18,14 @@ public class StudentService {
     }
 // create
     public Student createStudent(Student studentReq) {
+        studentReq.setDeleted(false); // Soft Delete
         Student studentRespose = studentRepository.save(studentReq);
         return studentRespose;
 
     }
 // getOne
     public  Student getStudent(Long id) {
-       Optional<Student> studentResp = studentRepository.findById(id);
+       Optional<Student> studentResp = studentRepository.findByIdAndDeletedIsFalse(id);
 
        if(studentResp.isPresent()) {
            return studentResp.get();
@@ -35,14 +36,14 @@ public class StudentService {
     // GetAlll
 
     public List<Student> getAllStudent() {
-       List<Student> studentList= studentRepository.findAll();
+       List<Student> studentList= studentRepository.findByDeletedIsFalse();
        return studentList;
 
     }
 
-// updateStudent
+// update Student
     public Student updateStudent(Long id, Student studentReq) {
-        Optional<Student> existingStudent = studentRepository.findById(id);
+        Optional<Student> existingStudent = studentRepository.findByIdAndDeletedIsFalse(id);
 
         if(existingStudent.isEmpty()) {
             return null;
@@ -54,17 +55,33 @@ public class StudentService {
         studentToSave.setRollNo(studentReq.getRollNo());
         studentToSave.setSubject(studentReq.getSubject());
         studentToSave.setRollNo(studentReq.getRollNo());
+        studentToSave.setDeleted(false);
        return   studentRepository.save(studentToSave);
 
     }
 
-    // DeleteStudent
+    // Delete Student
     public Boolean deleteStudent(Long id) {
        Boolean isStudent = studentRepository.existsById(id);
        if(!isStudent) {
            return false;
        }
        studentRepository.deleteById(id);
+       return true;
+    }
+
+    // Soft deleted
+
+    public  Boolean deleteSoft(Long id){
+       Optional<Student> existingStudent = studentRepository.findByIdAndDeletedIsFalse(id);
+
+       if(existingStudent.isEmpty()) {
+           return false;
+       }
+       Student studentToSave= existingStudent.get();
+
+       studentToSave.setDeleted(true);
+       studentRepository.save(studentToSave);
        return true;
     }
 }

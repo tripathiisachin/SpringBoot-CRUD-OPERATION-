@@ -2,17 +2,30 @@ package com.example.Sachin.model;
 
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 
 @Entity
 public class Student {
     @Id // Primary key
+    @GeneratedValue(strategy = GenerationType.IDENTITY) // Auto increment  id
     private  Long id;
     private  String name;
     private  int age;
     private  String email;
     private String subject;
     private  int rollNo;
+
+    private  Boolean  deleted;   // For Soft delete
+
+    public Boolean getDeleted() {
+        return deleted;
+    }
+
+    public void setDeleted(Boolean deleted) {
+        this.deleted = deleted;
+    }
 
     public int getRollNo() {
         return rollNo;
